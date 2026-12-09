@@ -491,7 +491,7 @@
   },
   {
     "date": "2026-12-10",
-    "title": "410-mellomlagringen: mål at hodene virker under ISR (b7ef27c)",
-    "description": "b7ef27c setter Vercel-CDN-Cache-Control: max-age=60 på 410 og no-store på 503 på arrangementssidene. Lokalt kommer hodene med, men om Vercel respekterer dem under ISR (expiration 7 døgn) er ikke dokumentert. Mål etter deploy: be om en ny tilfeldig dato-slug to ganger, så én gang etter 70 s. Riktig: HIT med Age under 60, så MISS. Fortsatt HIT med Age over 60: hodene virker ikke, ta «ISR ut av ruta» opp med henne. Se også at neste Check Links er grønn. 503-greinen er ikke prøvd lokalt."
+    "title": "410-mellomlagringen: se at Check Links er grønn etter b7ef27c",
+    "description": "Målt og bevist 9. des: en lagret 410 går ut etter 60 s, og en rad som dukker opp gir 200 innen ca. 20 s (testrad lagt inn og slettet). Gjenstår: se at neste Check Links-kjøring er grønn. 503-greinen er ikke prøvd. Den første besøkende etter at raden finnes kan fortsatt få én utgått 410 (STALE) før siden bygges på nytt."
   }
 ]
