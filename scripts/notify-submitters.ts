@@ -4,7 +4,7 @@
  *   npx tsx scripts/notify-submitters.ts            send bekreftelser
  *   npx tsx scripts/notify-submitters.ts --dry-run  vis hvem som ville fått, uten å sende
  *
- * Kjøres hvert kvarter av notify.yml.
+ * Kjøres av notify.yml (planlagt hvert kvarter, i praksis 1–3 ganger i døgnet).
  *
  * Jobben avstemmer en tilstand i stedet for å utføre en handling til rett tid.
  * Den ser etter arrangementer som er godkjent, har en innsender-e-post, og ennå

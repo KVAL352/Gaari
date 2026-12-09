@@ -4,7 +4,9 @@ name: Notify submitters and organizers
 # et arrangement er publisert, uansett hvor godkjenningen skjedde (nettadmin,
 # admin-ops eller direkte i Supabase). Jobbene avstemmer en tilstand og
 # stempler i samme runde, så hyppig kjøring gir aldri dobbel epost.
-# GitHub kan forsinke planlagte kjøringer med flere minutter.
+# GitHub kjører ikke cronen hvert kvarter: 23. nov til 9. des 2026 gikk den
+# 1–3 ganger i døgnet, opptil 26 timer mellom (gh run list). Årsaken er ikke kjent.
+# Trenger noen bekreftelsen raskt: gh workflow run notify.yml
 
 on:
   schedule:

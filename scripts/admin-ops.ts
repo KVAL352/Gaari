@@ -300,12 +300,14 @@ async function approveSubmission(partialId: string) {
 
 	console.log(`\n✅ Submission approved: ${event.title_no}`);
 
-	// Bekreftelsen sendes ikke her. notify-submitters (notify.yml, hvert kvarter)
+	// Bekreftelsen sendes ikke her. notify-submitters (notify.yml, planlagt hvert
+	// kvarter, men GitHub kjørte den 1–3 ganger i døgnet i nov.–des. 2026)
 	// sender den ene malen til alle godkjente innsendinger, uansett hvor
 	// godkjenningen skjedde, og sletter submitter_email i samme runde (GDPR).
 	// Sendte denne veien også, fikk innsenderen to ulike eposter.
 	if (event.submitter_email) {
-		console.log('   📧 Bekreftelse sendes av notify-submitters innen ca. 15 minutter');
+		console.log('   📧 Bekreftelse sendes ved neste kjøring av notify.yml (kan ta over et døgn).');
+		console.log('      Send nå: gh workflow run notify.yml');
 	}
 
 	console.log('');
