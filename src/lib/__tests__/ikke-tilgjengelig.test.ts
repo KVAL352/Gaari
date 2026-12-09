@@ -83,6 +83,23 @@ describe('sidene bruker seedEvents bare via seedEllerFeil', () => {
 		// 503-sjekken må komme før 410-grenen
 		expect(k.indexOf('throw error(503')).toBeLessThan(k.indexOf('throw error(410'));
 	});
+
+	// ISR lagrer feilsvar (målt 8. og 9. des 2026). Uten egne hoder arver et nytt
+	// arrangement med en slug noen har spurt etter før, en lagret 410.
+	it('arrangementssiden: 410 og 503 setter egne cache-hoder rett før de kastes', () => {
+		const k = les('src/routes/[lang]/events/[slug]/+page.server.ts');
+		for (const [kast, krav] of [
+			['throw error(410', "'Vercel-CDN-Cache-Control': 'max-age=60'"],
+			['throw error(503', "'Vercel-CDN-Cache-Control': 'no-store'"]
+		]) {
+			const i = k.indexOf(kast);
+			expect(i).toBeGreaterThan(-1);
+			// hodene skal stå i greina, like før kastet, ikke et annet sted i fila
+			const greina = k.slice(Math.max(0, i - 400), i);
+			expect(greina).toContain('setHeaders(');
+			expect(greina).toContain(krav);
+		}
+	});
 });
 
 describe('erTestmodus: seed-data utenfor dev, bare i Lighthouse-målingen', () => {

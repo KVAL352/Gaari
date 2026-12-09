@@ -31,6 +31,9 @@ export const config = {
 	// So a DB fix shows up within roughly an hour of the first visit after it.
 	// There is no on-demand purge — nothing in the repo calls a revalidation
 	// endpoint, so don't reach for one when a correction feels slow.
+	//
+	// ISR lagrer også feilsvar: en 410 ble målt som HIT med økende Age (8. og
+	// 9. des 2026). Derfor setter 410- og 503-greinene egne hoder i catch under.
 	isr: { expiration: 604800 }
 };
 
@@ -81,6 +84,8 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 		// fjern fra indeksen») på en adresse som finnes, men 503 og en logglinje.
 		if (!seedTillatt && !erIngenRadFunnet(dbFeil)) {
 			loggIkkeTilgjengelig(`arrangement:${params.slug}`, dbFeil);
+			// En kort databasefeil skal ikke bli liggende lagret i ISR.
+			setHeaders({ 'Cache-Control': 'no-store', 'Vercel-CDN-Cache-Control': 'no-store' });
 			throw error(503, 'Arrangementene kan ikke vises akkurat nå');
 		}
 		// Seed-data bare lokalt.
@@ -103,7 +108,13 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 					const lang = params.lang === 'en' ? 'en' : 'no';
 					redirect(301, `/${lang}/events/${similar[0].slug}`);
 				}
-				// No match: 410 Gone tells search engines to drop it from the index
+				// No match: 410 Gone tells search engines to drop it from the index.
+				// Lagres bare i 60 s: ellers arver et nytt arrangement med samme slug
+				// «avsluttet» i opptil 7 døgn (Check Links rød 6. og 7. des 2026).
+				setHeaders({
+					'Cache-Control': 'public, max-age=0, s-maxage=60',
+					'Vercel-CDN-Cache-Control': 'max-age=60'
+				});
 				throw error(410, 'This event has ended');
 			}
 			// Unknown slug: 302 redirect to relevant collection
