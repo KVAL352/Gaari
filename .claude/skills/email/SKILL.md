@@ -68,6 +68,22 @@ Kjersti has already answered (check `Sent`) should be proposed for `status <id>
 contacted`. Kjersti asked for this on 2026-12-09: a submitted concert on
 12 December was still pending, visible only because the database was checked.
 
+Also check that approved submitters have had their confirmation:
+
+```
+cd scripts && npx tsx notify-submitters.ts --dry-run
+gh run list --workflow notify.yml --limit 1
+```
+
+The dry run lists approved events with a `submitter_email` and no
+`submitter_notified_at` (addresses masked, nothing sent). A row there is normal
+until `notify.yml` has run: GitHub runs the 15-minute cron only 1 to 3 times a
+day. Flag it when the last notify run is more than 24 hours old, or when
+Kjersti approved the row before that run, because then the sending failed.
+Offer `gh workflow run notify.yml` to send now; that sends email, so ask first.
+An approved submission without an email address gets no confirmation at all;
+say so when one is approved.
+
 ## Step 2: Summarize
 
 Present a unified inbox summary:
