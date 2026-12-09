@@ -488,5 +488,10 @@
     "date": "2026-11-23",
     "title": "Frontend-runde 4: ikke sjekket i konsoll og nettverk (/en, mobil, flere filtre)",
     "description": "Runde 4 (19. nov) leste konsoll og nettverk bare for /no i Chrome (desktop-bredde) med datofilteret I morgen: null konsollmeldinger, ingen nettkall ved filtrering. Del 2 samme dag dekket /en (lastet, 0 konsollmeldinger), Student, Musikk & Konserter og Vis flere (alle rene). Del 3 og 4 (19. nov, docs/detektiv/logg.md) testet bydel, Velg datoer, tid på dagen, tre filtre, Nullstill og /en-filter på desktop, og mobil 375 delvis (Kveld, ingen overflyt). Funn å avklare: tilbake-knappen forlater siden (replaceState), Velg datoer tar bare én dag, ingen Umami-kall målt, 21 trykkflater under 44 px. Fortsatt ikke testet: bydelsmenyen på mobil, Ingen treff på mobil (Meld meg på-knappen går utenfor på desktop), nyhetsboksens hopp som CLS med ekte trykk (259 px målt), tastatur, kategorifilteret Hva vil du oppleve, og hva nodes/1 (feilnoden i SvelteKit) er. Utvidelsen faller ut med feilen different extension på mobilmodus; prøv i ny økt. Nyhetsbrevboksen dukker opp under filtrene når et filter velges og flytter siden ned (et klikk på Student bommet); vurder om den skal reservere plass eller komme etter listen. Forbedringsforslag, ikke rettet uten hennes ja."
+  },
+  {
+    "date": "2026-12-10",
+    "title": "410-mellomlagringen: mål at hodene virker under ISR (b7ef27c)",
+    "description": "b7ef27c setter Vercel-CDN-Cache-Control: max-age=60 på 410 og no-store på 503 på arrangementssidene. Lokalt kommer hodene med, men om Vercel respekterer dem under ISR (expiration 7 døgn) er ikke dokumentert. Mål etter deploy: be om en ny tilfeldig dato-slug to ganger, så én gang etter 70 s. Riktig: HIT med Age under 60, så MISS. Fortsatt HIT med Age over 60: hodene virker ikke, ta «ISR ut av ruta» opp med henne. Se også at neste Check Links er grønn. 503-greinen er ikke prøvd lokalt."
   }
 ]
