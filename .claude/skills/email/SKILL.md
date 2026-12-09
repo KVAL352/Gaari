@@ -49,6 +49,25 @@ After deriving the two sets, list any folder that is **neither checked nor
 excluded** and say so in the summary. That is how a new folder announces itself
 instead of being silently skipped — which is exactly what went wrong before.
 
+## Step 1b: Always check what is pending from the website
+
+Every run, in parallel with the folders, ask the database what has come in
+through gaari.no and is still waiting. The mailbox is not the source: a
+notification can be moved, missed or never sent, while the row stays pending.
+
+```
+cd scripts && npx tsx admin-ops.ts list submissions
+cd scripts && npx tsx admin-ops.ts list inquiries
+cd scripts && npx tsx admin-ops.ts list corrections
+cd scripts && npx tsx admin-ops.ts list optouts
+```
+
+Report every pending row in the summary, even when there is no email about it,
+and flag any whose event date is close. An inquiry still marked `new` that
+Kjersti has already answered (check `Sent`) should be proposed for `status <id>
+contacted`. Kjersti asked for this on 2026-12-09: a submitted concert on
+12 December was still pending, visible only because the database was checked.
+
 ## Step 2: Summarize
 
 Present a unified inbox summary:
