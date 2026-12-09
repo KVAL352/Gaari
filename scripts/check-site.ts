@@ -106,6 +106,36 @@ function interneLenker(kropp: string, fraUrl: string): string[] {
 	return [...ut];
 }
 
+// ─── Delingsbilder ──────────────────────────────────────────────────
+
+/**
+ * Delingsbildene (`/og/*.png`) tegnes av en egen funksjon på Vercel og står
+ * ikke i sitemapet. 9. desember svarte alle 500 etter en avhengighetsoppgradering
+ * mens CI og bygget var grønne, og ingen sjekk merket det. Ett fast bilde, ett
+ * per samling og den engelske arrangørsiden dekker de tre rutene.
+ */
+const DELINGSBILDER = ['/og/default.png', '/og/c/julemarked.png', '/og/for-arrangorer.png'];
+const PNG_SIGNATUR = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+async function sjekkDelingsbilde(sti: string): Promise<Funn | null> {
+	const url = `${BASE}${sti}`;
+	const stopp = new AbortController();
+	const klokke = setTimeout(() => stopp.abort(), TIMEOUT_MS);
+	try {
+		const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: stopp.signal });
+		const bytes = new Uint8Array(await res.arrayBuffer());
+		if (res.status !== 200) return { url, status: res.status, grunn: 'delingsbildet svarer ikke 200', fraSide: 'fast liste' };
+		// Et 200 er ikke bevis: se at det faktisk kom en PNG tilbake.
+		const erPng = PNG_SIGNATUR.every((b, i) => bytes[i] === b);
+		if (!erPng) return { url, status: 200, grunn: `200 men ikke PNG (${res.headers.get('content-type')})`, fraSide: 'fast liste' };
+		return null;
+	} catch {
+		return { url, status: 0, grunn: 'ikke svar', fraSide: 'fast liste' };
+	} finally {
+		clearTimeout(klokke);
+	}
+}
+
 // ─── Kjøring ────────────────────────────────────────────────────────
 
 async function sitemapAdresser(): Promise<string[]> {
@@ -187,6 +217,14 @@ async function main() {
 		if (res.status !== 200) {
 			funn.push({ url: mål, status: res.status, grunn: 'intern lenke fører ingen steder', fraSide: lenker.get(mål)! });
 		}
+	});
+
+	// 3. Delingsbildene.
+	const bildefunn = await Promise.all(DELINGSBILDER.map(sjekkDelingsbilde));
+	DELINGSBILDER.forEach((sti, i) => {
+		const f = bildefunn[i];
+		sett.set(`${BASE}${sti}`, f ? f.status : 200);
+		if (f) funn.push(f);
 	});
 
 	// ─── Rapport ───
