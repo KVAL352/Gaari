@@ -82,13 +82,14 @@ kolonnegrantet i `20260821150000_rls_lock_personal_data.sql`.
 Rader som ble lagt inn før 2026-08-25 har NULL i begge, og for dem gjelder
 fortsatt den svakere begrunnelsen over.
 
-## Dokumentert samtykke (27)
+## Dokumentert samtykke (28)
 
 Beviset er en e-post i `Avtaler` eller et lydopptak med tidspunkt. Formen er
 likegyldig; det som teller er at samtykket kan vises fram.
 
 | Kilde | Arrangør | Dato | Omfang | Bevis |
 |---|---|---|---|---|
+| `nvlb` | Neverland Gaming (Åsane Ungdomslag) | 2026-12-02 | Visning + SoMe | Nettside-innsending 2026-12-02 (organizer_inquiries); ja til bilder og SoMe i skjemaet. Ikke i Avtaler |
 | `lovstakken` | Løvstakken frivilligsentral | 2026-11-19 | Visning + SoMe | Avtaler |
 | `sjoforsvaretsmusikkorps` | Sjøforsvarets musikkorps (Forsvaret) | 2026-11-12 | Visning + SoMe | Avtaler |
 | `dateportalen` | DatePortalen (Bergen Coaching) | 2026-10-15 | Visning + SoMe | Avtaler |
