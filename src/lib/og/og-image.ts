@@ -75,11 +75,23 @@ function formatDate(dateStr: string): string {
 	return d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+const TILLATTE_BILDETYPER = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
+/**
+ * Content-Type kommer fra arrangørens server og havner i SVG-en satori lager.
+ * Satori 0.25 escaper ikke den verdien (GHSA-wx4j-mvgx-mqwp), så en server
+ * kunne sendt SVG-kode i hodet. Bare kjente bildetyper slipper gjennom.
+ */
+export function tryggBildetype(hode: string | null): string {
+	const type = (hode ?? '').split(';')[0].trim().toLowerCase();
+	return TILLATTE_BILDETYPER.has(type) ? type : 'image/jpeg';
+}
+
 async function fetchImageAsDataUrl(url: string): Promise<string | null> {
 	try {
 		const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
 		if (!res.ok) return null;
-		const contentType = res.headers.get('content-type') || 'image/jpeg';
+		const contentType = tryggBildetype(res.headers.get('content-type'));
 		const buffer = await res.arrayBuffer();
 		const base64 = Buffer.from(buffer).toString('base64');
 		return `data:${contentType};base64,${base64}`;
