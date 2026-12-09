@@ -59,6 +59,7 @@ import { scrape as scrapeAkvariet } from './scrapers/akvariet.js';
 import { scrape as scrapeKvarteret } from './scrapers/kvarteret.js';
 import { scrape as scrapeFyllingsdalenTeater } from './scrapers/fyllingsdalenteater.js';
 import { scrape as scrapeGGBergen } from './scrapers/ggbergen.js';
+import { scrape as scrapeNvlb } from './scrapers/nvlb.js';
 import { scrape as scrapeOConnors } from './scrapers/oconnors.js';
 import { scrape as scrapeBilletto } from './scrapers/billetto.js';
 import { scrape as scrapeSteneMatglede } from './scrapers/stenematglede.js';
@@ -180,6 +181,7 @@ export const scrapers: Record<string, () => Promise<{ found: number; inserted: n
 	kvarteret: scrapeKvarteret,
 	fyllingsdalenteater: scrapeFyllingsdalenTeater,
 	ggbergen: scrapeGGBergen,
+	nvlb: scrapeNvlb,
 	billetto: scrapeBilletto,
 	stenematglede: scrapeSteneMatglede,
 	biff: scrapeBIFF,

@@ -72,6 +72,7 @@
 | Nordnes Sjobad | `nordnessjobad.ts` | HTML |
 | O'Connor's Irish Pub | `oconnors.ts` | HTML (event cards with `<time datetime>`) |
 | GG Bergen | `ggbergen.ts` | Google Calendar iCal feeds (3 public calendars, 30-day lookahead) |
+| Neverland Gaming | `nvlb.ts` | nvlb.no/arrangementer.php, ett kall, Cheerio. Fast bydel Åsane. Aldri paamelding.php |
 | Stene Matglede | `stenematglede.ts` | Squarespace eventlist (cooking courses, food events) |
 | Swing 'n Sweet Jazzclub | `swingnsweetjazzclub.ts` | HTML (jazz events) |
 | Bodega | `bodega.ts` | Google Calendar JSON API (public calendar, filters non-public events) |

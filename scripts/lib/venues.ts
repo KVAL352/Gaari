@@ -489,6 +489,7 @@ const SOURCE_DISPLAY_LABELS: Record<string, string> = {
 	'brann': 'Foto: SK Brann',
 	'brettspill': 'Foto: Brettspill-cafe Bergen',
 	'gg-bergen': 'Foto: GG Bergen',
+	'nvlb': 'Foto: Neverland Gaming',
 	'paintnsip': "Foto: Paint'n Sip",
 	'bergenfilmklubb': 'Foto: Bergen Filmklubb',
 	'bergenkjott': 'Foto: Bergen Kjøtt',
