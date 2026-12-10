@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { robotLogglinje } from '#lib/server/robotmaling';
 
 const UMAMI_ENDPOINT = 'https://api-gateway.umami.dev/api/send';
 
@@ -11,6 +12,21 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	const body = await event.request.text();
+
+	// Maaling av mistenkt robottrafikk (des. 2026, se robotmaling.ts). Bare
+	// logging: det som sendes til Umami er uendret, og en feil her skal aldri
+	// stoppe videresendingen.
+	try {
+		const linje = robotLogglinje(
+			body,
+			event.request.headers.get('user-agent'),
+			event.request.headers.get('x-vercel-ip-country')
+		);
+		if (linje) console.log(JSON.stringify({ umami_robotmaling: linje }));
+	} catch {
+		// Maalingen er ikke viktigere enn sporingen.
+	}
+
 	const headers = new Headers({
 		'Content-Type': 'application/json',
 		'X-Forwarded-For': clientIp,
