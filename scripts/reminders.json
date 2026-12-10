@@ -493,5 +493,10 @@
     "date": "2026-12-10",
     "title": "410-mellomlagringen: se at Check Links er grønn etter b7ef27c",
     "description": "Målt og bevist 9. des: en lagret 410 går ut etter 60 s, og en rad som dukker opp gir 200 innen ca. 20 s (testrad lagt inn og slettet). Gjenstår: se at neste Check Links-kjøring er grønn. 503-greinen er ikke prøvd. Den første besøkende etter at raden finnes kan fortsatt få én utgått 410 (STALE) før siden bygges på nytt."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Robottrafikk i Umami: les loggene fra d8e6f93",
+    "description": "Funksjonen /u/api/send logger nå én linje med nøkkelen umami_robotmaling for hvert treff med skjerm 1280x1200 (user-agent, språk, land, sti, om referrer mangler; ingen IP). Les linjene i Vercel (Logs, søk på umami_robotmaling), se om user-agent eller land peker på en robot, skanner eller et datasenter. Gjelder bare hvis d8e6f93 er pushet. Hvordan loggene leses og hvor lenge Vercel beholder dem er ikke verifisert. Deretter strukturvalget med henne: stoppe kjente roboter i funksjonen før Umami, eller bare filtrere i rapportene."
   }
 ]
