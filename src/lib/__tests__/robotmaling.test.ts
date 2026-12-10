@@ -35,7 +35,7 @@ describe('robotLogglinje', () => {
 
 	it('kaster sporingsparametre og hash fra stien', () => {
 		const l = robotLogglinje(
-			treff({ screen: MISTENKT_SKJERM, url: '/no/konserter?utm_source=x&e=a@b.no#del' }),
+			treff({ screen: MISTENKT_SKJERM, url: '/no/konserter?utm_source=x&id=123#del' }),
 			UA,
 			null
 		);
