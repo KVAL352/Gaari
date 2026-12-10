@@ -1,0 +1,38 @@
+# Slår sammen Dependabot-PR-er av seg selv, men bare patch-oppdateringer.
+#
+# Valgt av Kjersti 10. des. 2026: automatikk der risikoen er liten, og alt som
+# kan endre oppførsel (minor, major) skal hun se selv. Det står i digesten.
+#
+# `--auto` slår ikke sammen her og nå. Den venter til påkrevde sjekker er grønne,
+# og krever at repoet har «Allow auto-merge» og et ruleset på master som krever
+# `check` (ci.yml). Uten det slås PR-en enten aldri sammen, eller med en gang.
+#
+# Mønsteret følger GitHubs docs («Automating Dependabot with GitHub Actions»):
+# ingen checkout og ingen kjøring av PR-koden, bare metadata og ett gh-kall.
+
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  dependabot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'KVAL352/Gaari'
+    steps:
+      - name: Les hva Dependabot oppdaterer
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Slå sammen når CI er grønn (bare patch)
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
