@@ -17,6 +17,9 @@ concurrency:
   group: notify
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   notify:
     runs-on: ubuntu-latest

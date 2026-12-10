@@ -17,6 +17,9 @@ on:
         required: false
         default: 'all'
 
+permissions:
+  contents: read
+
 jobs:
   generate-and-post:
     runs-on: ubuntu-latest

@@ -15,6 +15,9 @@ on:
         default: 'false'
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   meta-daily-snapshot:
     runs-on: ubuntu-latest

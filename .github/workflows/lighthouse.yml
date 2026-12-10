@@ -33,6 +33,9 @@ concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   budsjett:
     runs-on: ubuntu-latest
