@@ -1,4 +1,4 @@
-import { makeSlug, eventExists, insertEvent, bergenOffset, delay } from '../lib/utils.js';
+import { makeSlug, eventExists, eventHasImage, insertEvent, updateEventImage, bergenOffset, delay } from '../lib/utils.js';
 import { generateDescription } from '../lib/ai-descriptions.js';
 import { resolveTicketUrl } from '../lib/venues.js';
 
@@ -13,6 +13,10 @@ const BYDEL = 'Laksevåg';
 // CLAUDE.md sier ingen non-public events — dette er den non-public-klassen
 // hos denne kilden.
 const MEMBERS_ONLY_CATEGORY_SLUGS = new Set(['new-member-introduction']);
+
+// Arrangøren ba 2026-10-07 om at vi bare viser denne kategorien: den samler
+// det som er åpent for alle, både gratis og betalt.
+const OPEN_CATEGORY_SLUG = 'frivilligsentral';
 
 const WORKSHOP_CATEGORY_SLUGS = new Set([
 	'smikurs', 'cnc-fresing', 'cad-design', 'laserkutting', 'sykkellab',
@@ -55,6 +59,11 @@ function decodeEntities(text: string): string {
 
 function isMembersOnly(title: string, slugs: string[]): boolean {
 	return /members only/i.test(title) || slugs.some(s => MEMBERS_ONLY_CATEGORY_SLUGS.has(s));
+}
+
+/** Medlemssperra står i tillegg, i tilfelle et medlemskurs merkes feil hos dem. */
+export function isOpenToAll(title: string, slugs: string[]): boolean {
+	return slugs.includes(OPEN_CATEGORY_SLUG) && !isMembersOnly(title, slugs);
 }
 
 function mapCategory(slugs: string[]): string {
@@ -111,10 +120,15 @@ export async function scrape(): Promise<{ found: number; inserted: number }> {
 			const title = decodeEntities(ev.title);
 			const slugs = (ev.categories || []).map(c => c.slug);
 
-			if (isMembersOnly(title, slugs)) continue;
+			if (!isOpenToAll(title, slugs)) continue;
 
 			found++;
-			if (await eventExists(ev.url)) continue;
+			const imageUrl = (ev.image && ev.image.url) || undefined;
+			if (await eventExists(ev.url)) {
+				// Fyller bare rader som mangler bilde, og går gjennom samme sperrer.
+				if (imageUrl && !(await eventHasImage(ev.url))) await updateEventImage(ev.url, imageUrl);
+				continue;
+			}
 
 			const [datePart, timePart] = ev.start_date.split(' ');
 			if (!datePart || !timePart) continue;
@@ -133,7 +147,6 @@ export async function scrape(): Promise<{ found: number; inserted: number }> {
 
 			const category = mapCategory(slugs);
 			const price = formatPrice(ev.cost, ev.cost_details?.values);
-			const imageUrl = (ev.image && ev.image.url) || undefined;
 			const ticketUrl = resolveTicketUrl(VENUE, ev.url);
 
 			const aiDesc = await generateDescription({
