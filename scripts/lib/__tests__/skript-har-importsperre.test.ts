@@ -10,7 +10,7 @@ import ts from 'typescript';
  *
  * 10. desember 2026 ble det talt 43 skript som kjørte main() ved import. Tar
  * en test eller et annet skript inn én hjelpefunksjon derfra, kjører hele
- * skriptet, med skrivetilgang til basen. Tre av dem hadde ikke engang en
+ * skriptet, med skrivetilgang til basen. Sju av dem hadde ikke engang en
  * main(), de skrev rett fra toppnivået.
  *
  * Testen leser toppnivået i hvert skript med TypeScript-parseren. Der er bare
