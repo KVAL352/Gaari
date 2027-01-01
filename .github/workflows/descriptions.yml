@@ -13,10 +13,13 @@ name: Enrich Descriptions
 # tegn. En avbrutt kjoering kan startes paa nytt uten aa gjoere noe om igjen,
 # og en kjoering som ikke rekker alt tar resten i morgen.
 
+# SLÅTT AV 1. januar 2027: den forhåndsbetalte Gemini-kreditten er brukt opp
+# (402 RESOURCE_EXHAUSTED), og den fylles ikke på med det første. Innhentingen
+# skriver maltekst som før. Slås på igjen ved å legge inn
+# `schedule: - cron: '0 7 * * *'` og kjøre `gh workflow enable descriptions.yml`.
+# Sjekk modellnavnet først: Google har varslet at gemini-2.5-flash sendes
+# videre til en annen modell fra 1. desember 2026.
 on:
-  schedule:
-    # 07:00 UTC — en time etter scrapen
-    - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       limit:
