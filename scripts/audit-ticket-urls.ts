@@ -13,6 +13,8 @@
  *   --skip-http       Skip HTTP checks, only analyze URL patterns
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { supabase } from './lib/supabase.js';
 
 // Known acceptable generic URLs — don't flag these
@@ -365,4 +367,6 @@ async function main() {
 	console.log('\nDone.');
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

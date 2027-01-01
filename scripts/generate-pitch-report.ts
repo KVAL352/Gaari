@@ -13,6 +13,7 @@
  *   npx tsx generate-pitch-report.ts "Hulen" --pages konserter,denne-helgen,uteliv,sentrum
  */
 
+import { fileURLToPath } from 'url';
 import * as fs from 'fs';
 import * as path from 'path';
 import { supabase } from './lib/supabase.js';
@@ -503,7 +504,9 @@ async function main() {
 	console.log('\nFerdig.');
 }
 
-main().catch(err => {
-	console.error('Fatal error:', err);
-	process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error('Fatal error:', err);
+		process.exit(1);
+	});
+}

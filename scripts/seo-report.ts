@@ -15,6 +15,8 @@
  *   cd scripts && npx tsx seo-report.ts --period 7d
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
@@ -406,4 +408,6 @@ async function main() {
 	console.log('═'.repeat(60) + '\n');
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

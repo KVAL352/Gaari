@@ -14,6 +14,7 @@
  *   RESEND_API_KEY, PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
@@ -1037,7 +1038,9 @@ async function main() {
 	console.log('\n✅ Report complete.\n');
 }
 
-main().catch(err => {
-	console.error('Report failed:', err);
-	process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error('Report failed:', err);
+		process.exit(1);
+	});
+}

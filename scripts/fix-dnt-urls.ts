@@ -24,6 +24,8 @@
  *   npx tsx fix-dnt-urls.ts            # tørrkjøring
  *   npx tsx fix-dnt-urls.ts --apply
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { fetchAllRows, normalizeTitle } from './lib/utils.js';
@@ -125,4 +127,6 @@ async function main() {
 	if (!APPLY) console.log('Toerrkjoering — ingenting er skrevet. Kjoer med --apply.');
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => { console.error(e); process.exit(1); });
+}

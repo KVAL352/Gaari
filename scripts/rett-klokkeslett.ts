@@ -22,6 +22,8 @@
  *   npx tsx scripts/rett-klokkeslett.ts            tørrkjøring
  *   npx tsx scripts/rett-klokkeslett.ts --skriv    skriver
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { fetchAllRows } from './lib/utils.js';
@@ -70,70 +72,79 @@ export function byttKlokkeslett(tekst: string, fra: string, til: string): string
 	return tekst.replace(m, (treff) => (treff.includes(':') ? `${tt}:${tm}` : `${tt}.${tm}`));
 }
 
-const rader = await fetchAllRows<any>(
-	(fra, til) =>
-		supabase
-			.from('events')
-			.select('id,slug,source,title_no,description_no,description_en,date_start')
-			.eq('status', 'approved')
-			.gte('date_start', new Date().toISOString())
-			.order('id', { ascending: true })
-			.range(fra, til),
-	'klokkeslettretting'
-);
+async function main() {
+	const rader = await fetchAllRows<any>(
+		(fra, til) =>
+			supabase
+				.from('events')
+				.select('id,slug,source,title_no,description_no,description_en,date_start')
+				.eq('status', 'approved')
+				.gte('date_start', new Date().toISOString())
+				.order('id', { ascending: true })
+				.range(fra, til),
+		'klokkeslettretting'
+	);
 
-let kandidater = 0;
-let annetAvvik = 0;
-let uendret = 0;
-const endringer: { id: string; no: string; en: string | null; fra: string; til: string; t: string }[] = [];
+	let kandidater = 0;
+	let annetAvvik = 0;
+	let uendret = 0;
+	const endringer: { id: string; no: string; en: string | null; fra: string; til: string; t: string }[] = [];
 
-for (const e of rader) {
-	const sagt = klokkeslettITekst(e.description_no);
-	const felt = klokkeslettIFelt(e.date_start);
-	if (!sagt || !felt || sagt === felt) continue;
+	for (const e of rader) {
+		const sagt = klokkeslettITekst(e.description_no);
+		const felt = klokkeslettIFelt(e.date_start);
+		if (!sagt || !felt || sagt === felt) continue;
 
-	if (HOLDES_UTENFOR.has(e.source ?? '')) continue;
+		if (HOLDES_UTENFOR.has(e.source ?? '')) continue;
 
-	const diff = min(felt) - min(sagt);
-	if (diff !== 60 && diff !== 120) {
-		annetAvvik++;
-		continue;
+		const diff = min(felt) - min(sagt);
+		if (diff !== 60 && diff !== 120) {
+			annetAvvik++;
+			continue;
+		}
+		kandidater++;
+
+		const nyNo = byttKlokkeslett(e.description_no, sagt, felt);
+		const nyEn = e.description_en ? byttKlokkeslett(e.description_en, sagt, felt) : null;
+
+		if (nyNo === e.description_no) {
+			// Klokkeslettet stod i en form regexen ikke traff. Da lar vi den staa.
+			uendret++;
+			continue;
+		}
+		endringer.push({ id: e.id, no: nyNo, en: nyEn, fra: sagt, til: felt, t: e.title_no ?? '' });
 	}
-	kandidater++;
 
-	const nyNo = byttKlokkeslett(e.description_no, sagt, felt);
-	const nyEn = e.description_en ? byttKlokkeslett(e.description_en, sagt, felt) : null;
+	console.log(`${rader.length} kommende arrangementer`);
+	console.log(`  ${kandidater} med avvik paa noeyaktig 60 eller 120 minutter`);
+	console.log(`  ${annetAvvik} med andre avvik, roeres ikke`);
+	console.log(`  ${uendret} der klokkeslettet ikke lot seg bytte i teksten`);
+	console.log(`  ${endringer.length} klare til retting\n`);
 
-	if (nyNo === e.description_no) {
-		// Klokkeslettet stod i en form regexen ikke traff. Da lar vi den staa.
-		uendret++;
-		continue;
+	for (const e of endringer.slice(0, 8)) {
+		console.log(`  ${e.fra} -> ${e.til}   ${e.t.slice(0, 54)}`);
 	}
-	endringer.push({ id: e.id, no: nyNo, en: nyEn, fra: sagt, til: felt, t: e.title_no ?? '' });
+	if (endringer.length > 8) console.log(`  ... og ${endringer.length - 8} til`);
+
+	if (!SKRIV) {
+		console.log('\nTOERRKJOERING. Kjoer med --skriv for aa rette.');
+		process.exit(0);
+	}
+
+	let ok = 0;
+	for (const e of endringer) {
+		const oppd: Record<string, string> = { description_no: e.no };
+		if (e.en) oppd.description_en = e.en;
+		const { error } = await supabase.from('events').update(oppd).eq('id', e.id);
+		if (error) console.error(`  FEIL ${e.id}: ${error.message}`);
+		else ok++;
+	}
+	console.log(`\nRettet ${ok} av ${endringer.length}.`);
 }
 
-console.log(`${rader.length} kommende arrangementer`);
-console.log(`  ${kandidater} med avvik paa noeyaktig 60 eller 120 minutter`);
-console.log(`  ${annetAvvik} med andre avvik, roeres ikke`);
-console.log(`  ${uendret} der klokkeslettet ikke lot seg bytte i teksten`);
-console.log(`  ${endringer.length} klare til retting\n`);
-
-for (const e of endringer.slice(0, 8)) {
-	console.log(`  ${e.fra} -> ${e.til}   ${e.t.slice(0, 54)}`);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
 }
-if (endringer.length > 8) console.log(`  ... og ${endringer.length - 8} til`);
-
-if (!SKRIV) {
-	console.log('\nTOERRKJOERING. Kjoer med --skriv for aa rette.');
-	process.exit(0);
-}
-
-let ok = 0;
-for (const e of endringer) {
-	const oppd: Record<string, string> = { description_no: e.no };
-	if (e.en) oppd.description_en = e.en;
-	const { error } = await supabase.from('events').update(oppd).eq('id', e.id);
-	if (error) console.error(`  FEIL ${e.id}: ${error.message}`);
-	else ok++;
-}
-console.log(`\nRettet ${ok} av ${endringer.length}.`);

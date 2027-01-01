@@ -8,6 +8,7 @@
  * Usage: cd scripts && npx tsx social/generate-fb-banner.ts
  * Output file: scripts/social/test-output/fb-banner/banner.png
  */
+import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
@@ -249,7 +250,9 @@ async function main() {
 	console.log(`Dimensions: ${WIDTH}×${HEIGHT} (2× of FB's 851×315 recommended cover)`);
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}

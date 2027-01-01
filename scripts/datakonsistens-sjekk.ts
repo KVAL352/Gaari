@@ -14,6 +14,8 @@
  * som verify-tests.mjs: en jobb som blir kuttet i loggen skal ikke kunne se
  * groenn ut.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { fetchAllRows } from './lib/utils.js';
@@ -88,9 +90,11 @@ async function main() {
 	}
 }
 
-main().catch((e) => {
-	console.error(e);
-	// Feiler spoerringen, er det ikke det samme som at dataene er i orden.
-	console.log('VERDIKT: FEIL — sjekken kunne ikke kjoere.');
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((e) => {
+		console.error(e);
+		// Feiler spoerringen, er det ikke det samme som at dataene er i orden.
+		console.log('VERDIKT: FEIL — sjekken kunne ikke kjoere.');
+		process.exit(1);
+	});
+}

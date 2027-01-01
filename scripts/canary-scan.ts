@@ -20,9 +20,10 @@
  * Env vars: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { supabase } from './lib/supabase.js';
 
 interface Canary {
@@ -315,4 +316,6 @@ async function main() {
 	}
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

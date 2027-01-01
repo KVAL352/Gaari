@@ -5,6 +5,8 @@
  * Output: JSON to stdout
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 
 interface NewsletterHealth {
@@ -264,6 +266,8 @@ async function main() {
 	console.log(JSON.stringify(result));
 }
 
-main().catch(() => {
-	console.log(JSON.stringify({ umami: null, mailerlite: null }));
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(() => {
+		console.log(JSON.stringify({ umami: null, mailerlite: null }));
+	});
+}

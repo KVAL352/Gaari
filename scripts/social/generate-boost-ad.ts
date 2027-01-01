@@ -14,6 +14,7 @@
  *
  * Env vars: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { createWriteStream, readFileSync, unlinkSync, mkdirSync, existsSync } from 'fs';
 import { resolve } from 'path';
@@ -736,7 +737,9 @@ Description: ${m.description}
 	console.log(`\n--- Link ---\n${utmLink}`);
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}

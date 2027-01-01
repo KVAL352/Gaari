@@ -25,6 +25,8 @@
  * Env: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 // quiet: true — dotenv@17 prints a banner to stdout by default, which would
 // corrupt the --json payload that the CI workflow pipes into jq.
@@ -492,7 +494,9 @@ async function main() {
 	console.log('\nReview each flag manually. To resolve: delete the row and re-run the scraper.');
 }
 
-main().catch(e => {
-	console.error('Error:', e);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => {
+		console.error('Error:', e);
+		process.exit(1);
+	});
+}

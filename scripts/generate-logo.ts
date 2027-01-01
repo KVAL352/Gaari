@@ -2,6 +2,7 @@
  * One-off script to generate a 500x500 logo PNG for Google Business Profile.
  * Run: npx tsx scripts/generate-logo.ts
  */
+import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'fs';
@@ -58,4 +59,6 @@ async function main() {
 	console.log(`Wrote ${OUT_PNG} (${png.length} bytes)`);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

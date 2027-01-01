@@ -49,6 +49,8 @@
  *   npx tsx backfill-descriptions-from-source.ts --source bergenbibliotek --limit 50
  *   npx tsx backfill-descriptions-from-source.ts --limit 200
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import * as cheerio from 'cheerio';
 import { supabase } from './lib/supabase.js';
@@ -281,4 +283,6 @@ async function main() {
 	}
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => { console.error(e); process.exit(1); });
+}

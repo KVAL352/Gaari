@@ -1,3 +1,5 @@
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { writeFileSync } from 'fs';
 import { supabase } from '../lib/supabase.js';
 import { isPromoApproved, PROMO_APPROVED_SOURCES } from '../lib/utils.js';
@@ -540,4 +542,6 @@ async function main() {
 	}
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

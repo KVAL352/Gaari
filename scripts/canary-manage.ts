@@ -38,6 +38,8 @@
  * Env vars: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { supabase } from './lib/supabase.js';
@@ -205,36 +207,45 @@ async function removeCanary(id: string) {
 
 const [cmd, ...args] = process.argv.slice(2);
 
-switch (cmd) {
-	case 'list':
-		await listCanaries(args.includes('--brief'));
-		break;
-	case 'signatures':
-		await printSignatures();
-		break;
-	case 'add': {
-		const jsonFlag = args.indexOf('--json');
-		if (jsonFlag === -1 || !args[jsonFlag + 1]) {
-			console.error('Usage: canary-manage.ts add --json <path>');
-			process.exit(1);
+async function main() {
+	switch (cmd) {
+		case 'list':
+			await listCanaries(args.includes('--brief'));
+			break;
+		case 'signatures':
+			await printSignatures();
+			break;
+		case 'add': {
+			const jsonFlag = args.indexOf('--json');
+			if (jsonFlag === -1 || !args[jsonFlag + 1]) {
+				console.error('Usage: canary-manage.ts add --json <path>');
+				process.exit(1);
+			}
+			await addCanary(args[jsonFlag + 1]);
+			break;
 		}
-		await addCanary(args[jsonFlag + 1]);
-		break;
-	}
-	case 'remove': {
-		const id = args[0];
-		if (!id) {
-			console.error('Usage: canary-manage.ts remove <id>');
-			process.exit(1);
+		case 'remove': {
+			const id = args[0];
+			if (!id) {
+				console.error('Usage: canary-manage.ts remove <id>');
+				process.exit(1);
+			}
+			await removeCanary(id);
+			break;
 		}
-		await removeCanary(id);
-		break;
+		default:
+			console.log('Usage:');
+			console.log('  canary-manage.ts list');
+			console.log('  canary-manage.ts signatures');
+			console.log('  canary-manage.ts add --json <path>');
+			console.log('  canary-manage.ts remove <id>');
+			process.exit(1);
 	}
-	default:
-		console.log('Usage:');
-		console.log('  canary-manage.ts list');
-		console.log('  canary-manage.ts signatures');
-		console.log('  canary-manage.ts add --json <path>');
-		console.log('  canary-manage.ts remove <id>');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((e) => {
+		console.error(e);
 		process.exit(1);
+	});
 }

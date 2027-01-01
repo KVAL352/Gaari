@@ -11,6 +11,8 @@
  *   --limit N        Stop after N events (default: no cap)
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { supabase } from './lib/supabase.js';
 import { fetchHTML, delay, isImageAllowed, verifyHotlinkable } from './lib/utils.js';
@@ -158,7 +160,9 @@ async function main() {
 	console.log(`\nDone — ${updated} updated, ${noImage} had no image in source, ${blocked} blocked by consent/hotlink, ${failed} failed`);
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}
