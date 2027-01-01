@@ -466,7 +466,7 @@ function renderHtml(data: AuditData): string {
 	${freshnessSummary}
 
 	<div style="border-top:1px solid #ddd;padding-top:12px;margin-top:24px;color:#999;font-size:12px">
-		<p style="margin:0">Automatisk generert den 1. i måneden. <a href="${SITE_URL}/admin/corrections" style="color:#C82D2D">Åpne admin</a></p>
+		<p style="margin:0">Automatisk generert den 1. i måneden.</p>
 	</div>
 </body>
 </html>`;

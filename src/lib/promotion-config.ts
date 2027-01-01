@@ -1,6 +1,6 @@
 /**
  * Shared promotion tier configuration.
- * Imported by admin page, stripe webhook, and promotion logic.
+ * Imported by stripe webhook and promotion logic.
  *
  * slot_share = percentage of impressions the venue is entitled to.
  * E.g. standard = 25 means the venue's events appear in the top 3

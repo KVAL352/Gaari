@@ -32,7 +32,7 @@
 	</h1>
 
 	<p class="mb-8 text-sm text-[var(--color-text-muted)]">
-		{$lang === 'no' ? 'Sist oppdatert: mai 2026' : 'Last updated: May 2026'}
+		{$lang === 'no' ? 'Sist oppdatert: januar 2027' : 'Last updated: January 2027'}
 	</p>
 
 	<section class="mb-8">
@@ -205,15 +205,11 @@
 		</h2>
 		<p class="leading-relaxed text-[var(--color-text-secondary)]">
 			{#if $lang === 'no'}
-				Gåri bruker ingen sporings-, analyse- eller markedsføringscookies for vanlige besøkende.
-				Den eneste informasjonskapselen som plasseres er en admin-øktcookie — kun på /admin-sider
-				for innloggede administratorer, aldri for vanlige besøkende. Analysetjenesten Umami
-				plasserer heller ingen cookies. Av samme grunn trenger vi ikke et samtykkebanner.
+				Gåri plasserer ingen informasjonskapsler. Det gjør heller ikke analysetjenesten Umami.
+				Derfor trenger siden ikke et samtykkebanner.
 			{:else}
-				Gåri uses no tracking, analytics or marketing cookies for regular visitors.
-				The only cookie placed is an admin session cookie — only on /admin pages for
-				logged-in administrators, never for regular visitors. The Umami analytics service
-				also places no cookies. For the same reason, we do not need a consent banner.
+				Gåri places no cookies, and neither does the Umami analytics service.
+				That is why the site does not need a consent banner.
 			{/if}
 		</p>
 	</section>

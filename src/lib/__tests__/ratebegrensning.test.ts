@@ -4,8 +4,8 @@ import { getRateLimitTier } from '../../hooks.server';
 
 /**
  * Ratebegrensningen dekket bare POST. Sikkerhetsrevisjonen 1. september fant
- * at `DELETE /api/posting-status?week=…` sletter en hel uke med SoMe-avkryssing
- * uten innlogging, og at DELETE aldri traff POST-regelen.
+ * et endepunkt der DELETE slettet data uten innlogging, og at DELETE aldri
+ * traff POST-regelen. Endepunktet er fjernet, regelen staar.
  *
  * Testen fester begge retninger. En for bred regel er like ille: treffer den
  * vanlige GET-er, blir sida ubrukelig etter tre sidelast, og den feilen ville
@@ -14,10 +14,7 @@ import { getRateLimitTier } from '../../hooks.server';
 describe('getRateLimitTier', () => {
 	describe('teller muterende kall mot API-kvoten', () => {
 		const skalTelles: [string, string][] = [
-			// DELETE er fjernet fra endepunktet, men regelen skal fortsatt dekke
-			// metoden. Kommer den tilbake, er den begrenset fra foerste dag.
-			['/api/posting-status', 'DELETE'],
-			['/api/posting-status', 'POST'],
+			['/api/csp-report', 'DELETE'],
 			['/api/csp-report', 'POST'],
 			['/api/remind', 'POST'],
 			['/api/newsletter', 'POST'],
@@ -31,14 +28,14 @@ describe('getRateLimitTier', () => {
 		}
 
 		it('godtar metoden i smaa bokstaver', () => {
-			expect(getRateLimitTier('/api/posting-status', 'delete')).toBe('api');
+			expect(getRateLimitTier('/api/csp-report', 'delete')).toBe('api');
 		});
 	});
 
 	describe('lar lesing og vanlige sider vaere i fred', () => {
 		const skalIkkeTelles: [string, string][] = [
 			// Lesing skal aldri begrenses. Gjoer den det, blir sida ubrukelig.
-			['/api/posting-status', 'GET'],
+			['/api/csp-report', 'GET'],
 			['/api/health', 'GET'],
 			['/no', 'GET'],
 			['/no/gratis', 'GET'],
@@ -55,19 +52,10 @@ describe('getRateLimitTier', () => {
 		}
 	});
 
-	describe('de to andre nivaaene staar urrt', () => {
-		it('innlogging har sitt eget nivaa', () => {
-			expect(getRateLimitTier('/admin/login', 'POST')).toBe('login');
-		});
-
+	describe('skjemanivaaet staar uroert', () => {
 		it('skjemasider har sitt eget nivaa, ogsaa paa GET', () => {
 			expect(getRateLimitTier('/no/submit', 'GET')).toBe('form');
 			expect(getRateLimitTier('/en/datainnsamling', 'GET')).toBe('form');
-		});
-
-		it('innlogging gaar foran skjemanivaaet', () => {
-			// Rekkefoelgen i funksjonen avgjoer dette, og login er strengest.
-			expect(getRateLimitTier('/admin/login', 'POST')).toBe('login');
 		});
 	});
 });

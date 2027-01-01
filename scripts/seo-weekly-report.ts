@@ -470,7 +470,7 @@ async function checkTechnicalHealth(): Promise<ReportData['technicalHealth']> {
 		const resp = await fetch(`${SITE_URL}/robots.txt`);
 		if (resp.ok) {
 			const text = await resp.text();
-			result.robotsOk = text.includes('Sitemap:') && text.includes('Disallow: /admin');
+			result.robotsOk = text.includes('Sitemap:');
 		}
 	} catch { /* skip */ }
 
@@ -536,7 +536,7 @@ function detectAlerts(data: ReportData): Alert[] {
 
 	// Technical health issues
 	if (!data.technicalHealth.robotsOk) {
-		alerts.push({ severity: 'critical', message: 'robots.txt mangler Sitemap-direktiv eller Disallow /admin' });
+		alerts.push({ severity: 'critical', message: 'robots.txt mangler Sitemap-direktiv' });
 	}
 	if (!data.technicalHealth.hreflangPairs) {
 		alerts.push({ severity: 'warning', message: 'Sitemap: misforhold mellom antall NO- og EN-URLer (hreflang-par)' });

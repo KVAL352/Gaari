@@ -21,12 +21,9 @@ export const variables = defineEnvVars({
 	PUBLIC_SUPABASE_URL: { public: true, static: true },
 	PUBLIC_SUPABASE_ANON_KEY: { public: true, static: true },
 
-	ADMIN_SESSION_SECRET: { static: true },
-	ADMIN_PASSWORD: { static: true },
 	SUPABASE_SERVICE_ROLE_KEY: { static: true },
 	SKIP_LOG_IPS: { static: true },
 
-	CALENDAR_FEED_TOKEN: { schema: valgfri },
 	GAARI_TESTMODUS: { schema: valgfri },
 	MAILERLITE_API_KEY: { schema: valgfri },
 	NEWSLETTER_SIGNING_SECRET: { schema: valgfri },

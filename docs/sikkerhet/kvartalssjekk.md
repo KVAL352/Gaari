@@ -13,8 +13,6 @@ Det leser bare. `gh` og `supabase` må være logget inn; ellers blir linja «kun
 
 ## 2. For hånd
 
-- [ ] Roter `ADMIN_PASSWORD` og `ADMIN_SESSION_SECRET`.
-- [ ] Roter `CALENDAR_FEED_TOKEN`.
 - [ ] Vurder å rotere `GEMINI_API_KEY` og `RESEND_API_KEY`.
 - [ ] Les CSP-brudd i Vercel-loggene.
 - [ ] Gå gjennom 2FA-lista i `docs/security-2fa-plan.md`.

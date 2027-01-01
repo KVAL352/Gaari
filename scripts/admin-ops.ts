@@ -6,6 +6,8 @@
  *   cd scripts && npx tsx admin-ops.ts approve <type> <id>
  *   cd scripts && npx tsx admin-ops.ts reject <type> <id> --feedback "..."
  *   cd scripts && npx tsx admin-ops.ts status <id> <new|contacted|converted|declined>
+ *   cd scripts && npx tsx admin-ops.ts note <id> "..."   (notat på en henvendelse)
+ *   cd scripts && npx tsx admin-ops.ts list inquiries --alle   (alle unntatt avslåtte)
  *
  * Env vars: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY
  */
@@ -77,7 +79,7 @@ async function sendEmail(to: string, subject: string, text: string): Promise<voi
 	}
 }
 
-function parseArgs(): { command: string; type?: string; id?: string; feedback?: string; status?: string } {
+function parseArgs(): { command: string; type?: string; id?: string; feedback?: string; status?: string; note?: string } {
 	const args = process.argv.slice(2);
 	const command = args[0];
 
@@ -98,6 +100,10 @@ function parseArgs(): { command: string; type?: string; id?: string; feedback?: 
 
 	if (command === 'status') {
 		return { command, id: args[1], status: args[2] };
+	}
+
+	if (command === 'note') {
+		return { command, id: args[1], note: args[2] };
 	}
 
 	return { command: command || 'help' };
@@ -194,21 +200,22 @@ async function listOptouts() {
 	}
 }
 
-async function listInquiries() {
-	const { data, error } = await supabase
+async function listInquiries(alle = false) {
+	const sporring = supabase
 		.from('organizer_inquiries')
-		.select('id, name, organization, email, message, status, created_at')
-		.eq('status', 'new')
+		.select('id, name, organization, email, message, status, notes, created_at');
+	const { data, error } = await (alle ? sporring.neq('status', 'declined') : sporring.eq('status', 'new'))
 		.order('created_at', { ascending: false });
 
 	if (error) { console.error('Error:', error.message); return; }
 	if (!data || data.length === 0) { console.log('\n✅ No new inquiries\n'); return; }
 
-	console.log(`\n📝 New inquiries: ${data.length}\n`);
+	console.log(`\n📝 ${alle ? 'Inquiries' : 'New inquiries'}: ${data.length}\n`);
 	for (const i of data) {
-		console.log(`  ${shortId(i.id)}  ${formatDate(i.created_at)}  ${i.name} — ${i.organization}`);
+		console.log(`  ${shortId(i.id)}  ${formatDate(i.created_at)}  ${i.name} — ${i.organization}  [${i.status}]`);
 		console.log(`           Email: ${i.email}`);
 		if (i.message) console.log(`           Message: ${truncate(i.message, 60)}`);
+		if (i.notes) console.log(`           Notes: ${i.notes}`);
 		console.log('');
 	}
 }
@@ -562,10 +569,21 @@ async function updateInquiryStatus(partialId: string, newStatus: string) {
 	console.log(`\n✅ Inquiry status updated: ${inquiry?.name} (${inquiry?.organization}) → ${newStatus}\n`);
 }
 
+async function updateInquiryNote(partialId: string, note: string) {
+	const id = await resolveId('organizer_inquiries', partialId);
+	const { error } = await supabase
+		.from('organizer_inquiries')
+		.update({ notes: note.trim() || null })
+		.eq('id', id);
+
+	if (error) throw new Error(`Failed to save note: ${error.message}`);
+	console.log('\n✅ Note saved (replaces any earlier note)\n');
+}
+
 // ─── Main ───────────────────────────────────────────────────────────
 
 async function main() {
-	const { command, type, id, feedback, status } = parseArgs();
+	const { command, type, id, feedback, status, note } = parseArgs();
 
 	switch (command) {
 		case 'list':
@@ -573,7 +591,7 @@ async function main() {
 			else if (type === 'corrections') await listCorrections();
 			else if (type === 'submissions') await listSubmissions();
 			else if (type === 'optouts') await listOptouts();
-			else if (type === 'inquiries') await listInquiries();
+			else if (type === 'inquiries') await listInquiries(process.argv.includes('--alle'));
 			else { console.error(`Unknown type: ${type}`); process.exit(1); }
 			break;
 
@@ -599,6 +617,11 @@ async function main() {
 			await updateInquiryStatus(id, status);
 			break;
 
+		case 'note':
+			if (!id || note === undefined) { console.error('Usage: note <id> "..."'); process.exit(1); }
+			await updateInquiryNote(id, note);
+			break;
+
 		default:
 			console.log(`
 Gåri Admin Operations
@@ -608,6 +631,8 @@ Usage:
   npx tsx admin-ops.ts approve <correction|submission|optout> <id>
   npx tsx admin-ops.ts reject <correction|submission|optout|inquiry> <id> [--feedback "..."]
   npx tsx admin-ops.ts status <id> <new|contacted|converted|declined>
+  npx tsx admin-ops.ts note <id> "..."
+  npx tsx admin-ops.ts list inquiries --alle
 
 IDs can be partial (first 8 characters).
 `);

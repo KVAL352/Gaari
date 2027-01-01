@@ -13,14 +13,12 @@ The project calendar lives in the `project_calendar` Supabase table. It tracks m
 
 ## Reading tasks
 
-Query the table via Supabase CLI or the admin page:
+Query the table via Supabase CLI:
 
 ```bash
 # List all pending/in_progress tasks sorted by due date
 npx supabase db execute "SELECT id, title, due_date, status, category FROM project_calendar WHERE status IN ('pending', 'in_progress') ORDER BY due_date" --project-ref <ref>
 ```
-
-Or simply read the admin page data by describing what `/admin/calendar` shows.
 
 **Preferred method**: Use the Supabase JS client directly:
 
