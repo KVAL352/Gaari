@@ -294,6 +294,10 @@ export async function verifyHotlinkable(imageUrl: string): Promise<boolean> {
 		clearTimeout(timeoutId);
 	}
 
+	// Uten denne linja droppes bildet uten spor: 104 Loddefjord-rader gikk uten
+	// bilde i en måned før noen så det.
+	if (!result) console.warn(`  Bilde droppet (hot-link avvist): ${imageUrl}`);
+
 	hotlinkCache.set(imageUrl, result);
 	return result;
 }
