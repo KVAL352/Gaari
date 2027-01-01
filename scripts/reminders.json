@@ -488,5 +488,10 @@
     "date": "2027-03-01",
     "title": "Kvartalsvis sikkerhetssjekk Q1 2027",
     "description": "Kjoer: cd scripts, saa npx tsx sikkerhetssjekk.ts. Deretter den manuelle lista i docs/sikkerhet/kvartalssjekk.md. Sett ny paaminnelse tre maaneder frem."
+  },
+  {
+    "date": "2027-01-08",
+    "title": "Domenekontoen: fullfør kontosikringen",
+    "description": "Se raden i Åpne saker i OVERLEVERING.md. Finner hun ikke innstillingen, spør leverandørens kundeservice (utkast vises henne først), eller vurder å flytte domenene."
   }
 ]
