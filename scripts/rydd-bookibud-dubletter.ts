@@ -28,6 +28,8 @@
  *   cd scripts && npx tsx rydd-bookibud-dubletter.ts          # toerrkjoering
  *   cd scripts && npx tsx rydd-bookibud-dubletter.ts --apply  # sletter
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase';
 import { fetchAllRows } from './lib/utils';
@@ -105,7 +107,9 @@ async function main() {
 	console.log(`\nSlettet: ${ok} av ${skalSlettes.length}.`);
 }
 
-main().catch((e) => {
-	console.error(e);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
+}

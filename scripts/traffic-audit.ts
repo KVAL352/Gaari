@@ -1,6 +1,8 @@
 /**
  * One-off traffic audit — pulls comprehensive Umami data for all periods.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 
 const KEY = process.env.UMAMI_API_KEY!;
@@ -122,7 +124,9 @@ async function main() {
 	section('Custom events', events, 'Event', 20);
 }
 
-main().catch(e => {
-	console.error(e);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => {
+		console.error(e);
+		process.exit(1);
+	});
+}

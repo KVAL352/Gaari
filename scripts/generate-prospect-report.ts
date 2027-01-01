@@ -19,6 +19,7 @@
  *   RESEND_API_KEY (for --email)
  */
 
+import { fileURLToPath } from 'url';
 import * as fs from 'fs';
 import * as path from 'path';
 import { supabase } from './lib/supabase.js';
@@ -1710,7 +1711,9 @@ async function main() {
 	console.log('\nFerdig.\n');
 }
 
-main().catch(err => {
-	console.error('Feil:', err);
-	process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error('Feil:', err);
+		process.exit(1);
+	});
+}

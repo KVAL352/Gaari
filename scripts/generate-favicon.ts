@@ -2,6 +2,7 @@
  * One-off script to generate static/favicon.png (32x32) from BarlowCondensed-Bold.
  * Run: npx tsx scripts/generate-favicon.ts
  */
+import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'fs';
@@ -62,4 +63,6 @@ async function main() {
 	console.log(`Wrote ${OUT_PNG} (${png.length} bytes)`);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

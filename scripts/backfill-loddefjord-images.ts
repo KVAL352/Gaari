@@ -6,6 +6,8 @@
  * Hot-link only — we never download or re-host. Responsibility for the image
  * remains with Bergen Kommune as the calendar host.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { updateEventImage } from './lib/utils.js';
 
@@ -62,7 +64,9 @@ async function main() {
 	console.log(`\nDone. updated=${updated}  no_image=${noImage}  skipped=${skipped}`);
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}

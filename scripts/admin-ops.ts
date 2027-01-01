@@ -10,6 +10,8 @@
  * Env vars: PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { fetchAllRows } from './lib/utils.js';
@@ -612,7 +614,9 @@ IDs can be partial (first 8 characters).
 	}
 }
 
-main().catch(err => {
-	console.error(`\n❌ ${err.message}\n`);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(`\n❌ ${err.message}\n`);
+		process.exit(1);
+	});
+}

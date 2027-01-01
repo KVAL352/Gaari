@@ -38,6 +38,8 @@
  * Jobben er idempotent: den plukker bare rader der title_en er tom, saa en
  * avbrutt kjoering kan startes paa nytt uten aa gjoere noe om igjen.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { GoogleGenAI } from '@google/genai';
 import { supabase } from './lib/supabase.js';
@@ -251,7 +253,9 @@ async function main() {
 	if (DRY_RUN) console.log('Toerrkjoering — ingenting ble skrevet til basen.');
 }
 
-main().catch(e => {
-	console.error(e);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => {
+		console.error(e);
+		process.exit(1);
+	});
+}

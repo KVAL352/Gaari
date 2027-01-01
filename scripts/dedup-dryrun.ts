@@ -5,6 +5,8 @@
  * konsekvensen før den inntreffer, og særlig hvilke par som er nye etter
  * endringen. Uten dette er alternativet å kjøre og håpe.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { normalizeTitle } from './lib/utils.js';
 import {
 	titlesMatch,
@@ -71,4 +73,6 @@ async function main() {
 	console.log(`${ny} par er nye, altså funnet av sted-testen.`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

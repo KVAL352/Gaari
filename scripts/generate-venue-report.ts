@@ -13,6 +13,7 @@
  *   npx tsx generate-venue-report.ts --all --email              # send to each venue's contact_email
  */
 
+import { fileURLToPath } from 'url';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createClient } from '@supabase/supabase-js';
@@ -537,7 +538,9 @@ async function main() {
 	console.log('\nFerdig.');
 }
 
-main().catch(err => {
-	console.error('Fatal error:', err);
-	process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error('Fatal error:', err);
+		process.exit(1);
+	});
+}

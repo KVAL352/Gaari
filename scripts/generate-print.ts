@@ -14,7 +14,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import QRCode from 'qrcode';
 import { readFileSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -519,7 +519,9 @@ async function main() {
   console.log('  poster-a3.png       — A3 @ 150dpi (send til kopieringsbutikk eller plakattrykkeri)');
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((err) => {
+	  console.error(err);
+	  process.exit(1);
+	});
+}

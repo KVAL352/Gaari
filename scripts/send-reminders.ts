@@ -1,3 +1,5 @@
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { supabase } from './lib/supabase.js';
 import { maskEmail } from './lib/utils.js';
 
@@ -97,4 +99,6 @@ async function sendReminders() {
 	console.log('Done.');
 }
 
-sendReminders();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	sendReminders();
+}

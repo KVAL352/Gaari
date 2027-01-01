@@ -20,6 +20,8 @@
  *
  * Avslutter med kode 1 hvis noe er galt, slik at GitHub Actions varsler.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { writeFileSync } from 'fs';
 
 const BASE = argVerdi('--base') ?? 'https://gaari.no';
@@ -253,4 +255,6 @@ async function main() {
 	if (funn.length > 0) process.exit(1);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

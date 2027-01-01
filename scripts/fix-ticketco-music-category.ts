@@ -17,6 +17,8 @@
  *   npx tsx fix-ticketco-music-category.ts            # tørrkjøring, skriver ingenting
  *   npx tsx fix-ticketco-music-category.ts --apply    # skriver
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { fetchAllRows } from './lib/utils.js';
@@ -96,4 +98,6 @@ async function main() {
 	console.log(`\nFerdig. oppdatert=${ok}  feilet=${feil}`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(e => { console.error(e); process.exit(1); });
+}

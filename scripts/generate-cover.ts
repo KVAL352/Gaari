@@ -2,6 +2,7 @@
  * One-off script to generate a 1200x675 cover image for Google Business Profile.
  * Run: npx tsx scripts/generate-cover.ts
  */
+import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'fs';
@@ -228,4 +229,6 @@ async function main() {
 	console.log(`Wrote ${OUT_PNG} (${(png.length / 1024).toFixed(1)} KB)`);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

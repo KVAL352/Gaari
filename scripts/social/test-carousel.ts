@@ -3,6 +3,7 @@
  * Usage: cd scripts && npx tsx social/test-carousel.ts
  * Output: scripts/social/test-output/
  */
+import { fileURLToPath } from 'url';
 import { writeFileSync, mkdirSync } from 'fs';
 import { resolve } from 'path';
 import { generateCarousel, type CarouselEvent } from './image-gen.js';
@@ -93,4 +94,6 @@ async function main() {
 	console.log(caption);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

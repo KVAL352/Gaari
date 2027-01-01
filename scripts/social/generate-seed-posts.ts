@@ -5,6 +5,7 @@
  * Usage: cd scripts && npx tsx social/generate-seed-posts.ts
  * Output: scripts/social/seed-posts/{collection}/slide-*.png + caption.txt
  */
+import { fileURLToPath } from 'url';
 import { writeFileSync, mkdirSync } from 'fs';
 import { resolve } from 'path';
 import { supabase } from '../lib/supabase.js';
@@ -151,4 +152,6 @@ async function main() {
 	console.log(`Output: scripts/social/seed-posts/`);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

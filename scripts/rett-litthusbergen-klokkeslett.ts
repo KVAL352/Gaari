@@ -35,6 +35,8 @@
  *   cd scripts && npx tsx rett-litthusbergen-klokkeslett.ts          # toerrkjoering
  *   cd scripts && npx tsx rett-litthusbergen-klokkeslett.ts --apply  # skriver
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import * as cheerio from 'cheerio';
 import { supabase } from './lib/supabase';
@@ -208,7 +210,9 @@ async function main() {
 	console.log(`\nRettet: ${ok} av ${endringer.length}.`);
 }
 
-main().catch((e) => {
-	console.error(e);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
+}

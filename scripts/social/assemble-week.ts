@@ -10,6 +10,7 @@
  * Usage:
  *   cd scripts && npx tsx social/assemble-week.ts --start=2026-04-06
  */
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { createWriteStream, readFileSync, unlinkSync, mkdirSync, existsSync } from 'fs';
 import { resolve } from 'path';
@@ -321,4 +322,6 @@ async function main() {
 	console.log(`Page: https://gaari.no/r/week/${startDate}`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => { console.error(err); process.exit(1); });
+}

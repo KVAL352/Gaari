@@ -14,6 +14,7 @@
 import 'dotenv/config';
 import { writeFileSync, mkdirSync, existsSync, unlinkSync, readFileSync } from 'fs';
 import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import { supabase } from '../lib/supabase.js';
 import { isPromoApproved, PROMO_APPROVED_SOURCES, fetchAllRows } from '../lib/utils.js';
@@ -545,7 +546,7 @@ async function main() {
 }
 
 // Only run main() when invoked directly — not when imported (e.g., by generate-week.ts).
-if (process.argv[1]?.includes('generate-reels')) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	main().catch(err => {
 		console.error(err);
 		process.exit(1);

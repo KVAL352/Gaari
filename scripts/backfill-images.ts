@@ -5,6 +5,8 @@
  * Safe to re-run: updateEventImage() only writes when image_url IS NULL,
  * and it re-checks isImageAllowed() before writing.
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import * as cheerio from 'cheerio';
 import { supabase } from './lib/supabase.js';
@@ -153,7 +155,9 @@ async function main() {
 	console.log(`\nDone. updated=${updated}  no_image=${noImage}  skipped/failed=${failed}`);
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}

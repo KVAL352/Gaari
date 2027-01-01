@@ -15,6 +15,8 @@
  *   META_ACCESS_TOKEN, FB_PAGE_ID, IG_USER_ID (required)
  *   PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (required)
  */
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { fetchAndSaveDailySnapshot } from './lib/meta-api.js';
 
@@ -53,4 +55,6 @@ async function main() {
 	}
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

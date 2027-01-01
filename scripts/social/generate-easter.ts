@@ -3,6 +3,7 @@
  * Usage: cd scripts && npx tsx social/generate-easter.ts
  * Output: scripts/social/test-output/easter/
  */
+import { fileURLToPath } from 'url';
 import { writeFileSync, mkdirSync } from 'fs';
 import { resolve } from 'path';
 import { supabase } from '../lib/supabase.js';
@@ -87,4 +88,6 @@ async function main() {
 	console.log(`\nDone! ${slides.length} slides in ${outDir}`);
 }
 
-main().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(console.error);
+}

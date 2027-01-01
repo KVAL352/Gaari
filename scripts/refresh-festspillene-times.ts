@@ -10,6 +10,8 @@
  *   cd scripts && npx tsx refresh-festspillene-times.ts --apply  # writes UPDATEs
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import 'dotenv/config';
 import { supabase } from './lib/supabase.js';
 import { bergenOffset, delay } from './lib/utils.js';
@@ -162,7 +164,9 @@ async function main() {
 	}
 }
 
-main().catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch(err => {
+		console.error(err);
+		process.exit(1);
+	});
+}

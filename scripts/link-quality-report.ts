@@ -10,6 +10,8 @@
  *   npx tsx scripts/link-quality-report.ts --limit 100   # Limit HTTP checks
  */
 
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { supabase } from './lib/supabase.js';
 import { delay } from './lib/utils.js';
 
@@ -305,7 +307,9 @@ async function main() {
 	}
 }
 
-main().catch((err) => {
-	console.error('[link-quality] Fatal error:', err);
-	process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((err) => {
+		console.error('[link-quality] Fatal error:', err);
+		process.exit(1);
+	});
+}

@@ -13,7 +13,7 @@
  */
 import { supabase } from './lib/supabase.js';
 import { readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AGGREGATORER = ['ticketco', 'billetto', 'hoopla', 'tikkio', 'eventbrite'];
@@ -95,4 +95,6 @@ async function main() {
 	console.log(`Til sammen ${kandidater.reduce((s, r) => s + r.antall, 0)} arrangementer.`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

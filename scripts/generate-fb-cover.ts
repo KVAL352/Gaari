@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'fs';
@@ -163,4 +164,6 @@ async function generate() {
 	console.log(`Cover generated: ${outPath} (${png.length} bytes)`);
 }
 
-generate().catch(console.error);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	generate().catch(console.error);
+}
