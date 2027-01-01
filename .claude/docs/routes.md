@@ -42,7 +42,8 @@
 - `/api/remind` — POST event reminder signup. **Dobbel opt-in siden 2026-09-01**: raden skrives ubekreftet med et token, og adressen brukes bare til å sende bekreftelseslenka
 - `/api/remind/confirm` — GET, bekreftelseslenka fra e-posten. Setter `confirmed_at`, nuller tokenet, og omdirigerer til `/[lang]/paminnelse`. Virker én gang
 - `/[lang]/paminnelse` — landingsside for bekreftelsen, `noindex`
-- `/api/posting-status` — GET/POST/DELETE SoMe posting checklist state (→ social_posting_status table)
+- `/api/posting-status` — GET, åpen lesing av SoMe-avkryssingen (→ social_posting_status table)
+- `/admin/posting-status` — POST, krysser av eller fjerner et punkt. Krever admin-innlogging
 - `/u/api/send` — Umami beacon proxy with correct IP forwarding
 - `/qr` — Dynamic QR redirect for sticker campaigns
 

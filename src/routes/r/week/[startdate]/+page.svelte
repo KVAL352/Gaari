@@ -5,10 +5,11 @@
 	let { data }: { data: PageData } = $props();
 	let copyState = $state<Record<string, 'idle' | 'copied' | 'error'>>({});
 
-	// Posting state backed by Supabase (via /api/posting-status)
+	// Leses åpent fra /api/posting-status, skrives via /admin/posting-status
 	const weekId = data.manifest.startMonday;
 	let posted = $state<Record<string, boolean>>({});
 	let loaded = $state(false);
+	let lagrefeil = $state<'innlogging' | 'annet' | null>(null);
 
 	onMount(async () => {
 		try {
@@ -21,14 +22,23 @@
 		loaded = true;
 	});
 
-	function togglePosted(key: string) {
-		posted[key] = !posted[key];
-		// Fire-and-forget sync to Supabase
-		fetch('/api/posting-status', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ week: weekId, key, done: posted[key] })
-		}).catch(() => {});
+	async function togglePosted(key: string) {
+		const done = !posted[key];
+		posted[key] = done;
+		lagrefeil = null;
+		let status = 0;
+		try {
+			const res = await fetch('/admin/posting-status', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ week: weekId, key, done })
+			});
+			if (res.ok) return;
+			status = res.status;
+		} catch { /* nettverksfeil, behandles under */ }
+		// Haken skal ikke stå på skjermen når den ikke er lagret.
+		posted[key] = !done;
+		lagrefeil = status === 403 ? 'innlogging' : 'annet';
 	}
 
 	// «Nullstill alt» er fjernet 2026-09-01. Knappen kalte
@@ -124,6 +134,14 @@
 
 		<div class="progress-bar">
 			<div class="progress-fill" style="width: {totalTasks > 0 ? (doneTasks / totalTasks * 100) : 0}%"></div>
+		</div>
+
+		<div class="lagrefeil-omraade" role="status">
+			{#if lagrefeil === 'innlogging'}
+				<p class="lagrefeil">Haken ble ikke lagret, fordi du ikke er logget inn. <a href="/admin/login">Logg inn</a> og prøv igjen.</p>
+			{:else if lagrefeil === 'annet'}
+				<p class="lagrefeil">Haken ble ikke lagret. Prøv igjen.</p>
+			{/if}
 		</div>
 
 		{#each data.manifest.days as day (day.dateStr + day.slug)}
@@ -265,6 +283,26 @@
 </div>
 
 <style>
+	/* Følger med på skjermen: knappene ligger langt nede på siden. */
+	.lagrefeil-omraade {
+		position: sticky;
+		top: 8px;
+		z-index: 1;
+	}
+
+	.lagrefeil {
+		margin: 0 0 16px;
+		padding: 12px 16px;
+		background: #fff;
+		border: 2px solid #C82D2D;
+		color: #1c1c1e;
+		font-size: 15px;
+	}
+
+	.lagrefeil a {
+		color: #C82D2D;
+	}
+
 	.page {
 		min-height: 100dvh;
 		background: #fafaf7;
