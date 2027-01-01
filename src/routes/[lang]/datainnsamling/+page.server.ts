@@ -30,7 +30,7 @@ export const actions: Actions = {
 		if (error) return fail(500, { optoutError: true });
 
 		// No immediate email notification — inquiries appear in the daily digest
-		// and are reviewed via /admin/optouts
+		// and are reviewed via scripts/admin-ops.ts
 
 		return { success: true };
 	}

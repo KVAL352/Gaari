@@ -14,14 +14,15 @@ export interface Ko {
 	tabell: string;
 	status: string;
 	etikett: string;
-	url: string;
+	/** Kommandoen som viser køen, kjørt fra scripts/. */
+	kommando: string;
 }
 
 export const KOER: readonly Ko[] = [
-	{ nokkel: 'corrections', tabell: 'edit_suggestions', status: 'pending', etikett: 'Rettelser', url: '/admin/corrections' },
-	{ nokkel: 'submissions', tabell: 'events', status: 'pending', etikett: 'Arrangementer', url: '/admin/submissions' },
-	{ nokkel: 'optouts', tabell: 'opt_out_requests', status: 'pending', etikett: 'Datahenvendelser', url: '/admin/optouts' },
-	{ nokkel: 'inquiries', tabell: 'organizer_inquiries', status: 'new', etikett: 'Henvendelser', url: '/admin/innsendelser' }
+	{ nokkel: 'corrections', tabell: 'edit_suggestions', status: 'pending', etikett: 'Rettelser', kommando: 'admin-ops.ts list corrections' },
+	{ nokkel: 'submissions', tabell: 'events', status: 'pending', etikett: 'Arrangementer', kommando: 'admin-ops.ts list submissions' },
+	{ nokkel: 'optouts', tabell: 'opt_out_requests', status: 'pending', etikett: 'Datahenvendelser', kommando: 'admin-ops.ts list optouts' },
+	{ nokkel: 'inquiries', tabell: 'organizer_inquiries', status: 'new', etikett: 'Henvendelser', kommando: 'admin-ops.ts list inquiries' }
 ];
 
 /**

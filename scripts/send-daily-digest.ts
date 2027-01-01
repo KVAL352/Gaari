@@ -1123,7 +1123,7 @@ function renderHtml(data: DigestData): string {
 			${data.dependabot.feil ? `<p style="margin:4px 0;color:#991b1b">${data.dependabot.feil}</p>` : ''}
 			${data.dependabot.prer.map(p => `<p style="margin:4px 0;color:#991b1b">Dependabot #${p.nummer}: ${p.tittel} (${p.alderDager === 0 ? 'ny i dag' : `åpen i ${p.alderDager} dag${p.alderDager === 1 ? '' : 'er'}`}${p.gammel ? ', venter på deg' : ''}). <a href="${p.url}" style="color:#991b1b">Åpne</a></p>`).join('')}
 			${data.scraper.newEvents24h === 0 ? '<p style="margin:4px 0;color:#991b1b">Ingen nye events de siste 24 timene — scraper-pipeline kan ha feilet</p>' : ''}
-			${forGamle.map(k => `<p style="margin:4px 0;color:#991b1b">${k.etikett}: den eldste har ventet i ${data.pending.eldste[k.nokkel]} dager. <a href="${SITE_URL}${k.url}" style="color:#991b1b">Åpne</a></p>`).join('')}
+			${forGamle.map(k => `<p style="margin:4px 0;color:#991b1b">${k.etikett}: den eldste har ventet i ${data.pending.eldste[k.nokkel]} dager. <code>${k.kommando}</code></p>`).join('')}
 			${total > 10 ? `<p style="margin:4px 0;color:#991b1b">${total} ventende oppgaver — vurder å behandle dem</p>` : ''}
 			${brokenScrapers.length > 0 ? `<p style="margin:4px 0;color:#991b1b">${brokenScrapers.length} scraper${brokenScrapers.length === 1 ? '' : 'e'} nede: ${brokenScrapers.map(s => s.name).join(', ')}</p>` : ''}
 			${data.staleSources.length >= 5 ? `<p style="margin:4px 0;color:#991b1b">${data.staleSources.length} kilder har 0 kommende events</p>` : ''}
@@ -1142,7 +1142,7 @@ function renderHtml(data: DigestData): string {
 		<h2 style="border-bottom:2px solid #C82D2D;padding-bottom:6px;margin-top:0">Ventende oppgaver</h2>
 		<table style="width:100%;border-collapse:collapse;margin-bottom:24px">
 			<tbody>
-				${KOER.map(ko => ({ label: ko.etikett, count: data.pending[ko.nokkel], url: ko.url, dager: data.pending.eldste[ko.nokkel] })).map(item => `
+				${KOER.map(ko => ({ label: ko.etikett, count: data.pending[ko.nokkel], kommando: ko.kommando, dager: data.pending.eldste[ko.nokkel] })).map(item => `
 					<tr>
 						<td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:14px">${item.label}</td>
 						<td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;text-align:center">
@@ -1150,7 +1150,7 @@ function renderHtml(data: DigestData): string {
 						</td>
 						<td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:13px;color:${harVentetForLenge(item.dager) ? '#991b1b;font-weight:600' : '#555'}">${item.dager === null ? '' : `eldste ${item.dager} d`}</td>
 						<td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;text-align:right">
-							<a href="${SITE_URL}${item.url}" style="color:#C82D2D;text-decoration:underline;font-size:13px">Åpne</a>
+							<code style="font-size:12px">${item.kommando}</code>
 						</td>
 					</tr>
 				`).join('')}
@@ -1652,7 +1652,7 @@ function renderHtml(data: DigestData): string {
 				${data.dataAnomalies.map(a => `
 					<tr>
 						<td style="padding:8px;border:1px solid #ddd;font-size:13px">${a.source || '?'}</td>
-						<td style="padding:8px;border:1px solid #ddd;font-size:13px"><a href="${SITE_URL}/admin/calendar?slug=${a.slug}" style="color:#C82D2D">${a.title.slice(0, 50)}</a></td>
+						<td style="padding:8px;border:1px solid #ddd;font-size:13px"><a href="${SITE_URL}/no/events/${a.slug}" style="color:#C82D2D">${a.title.slice(0, 50)}</a></td>
 						<td style="padding:8px;border:1px solid #ddd;font-size:13px;color:#dc2626">${a.detail}</td>
 					</tr>
 				`).join('')}
@@ -1711,7 +1711,7 @@ function renderHtml(data: DigestData): string {
 	${canaryHtml}
 
 	<div style="border-top:1px solid #ddd;padding-top:12px;margin-top:24px;color:#999;font-size:12px">
-		<p style="margin:0">Automatisk generert. <a href="${SITE_URL}/admin/calendar" style="color:#C82D2D">Åpne admin</a></p>
+		<p style="margin:0">Automatisk generert.</p>
 	</div>
 </body>
 </html>`;

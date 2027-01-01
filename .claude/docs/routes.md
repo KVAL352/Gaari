@@ -23,18 +23,13 @@
 - `/r/week/[startdate]/` — Weekly aggregate page for batch posting.
 - `/r/pitch/[venue]/` — B2B pitch report per venue. Dynamic, noindex. Shows events, mockups of promoted placement on collection pages and newsletter, Standard package details. Venue slug supports both æøå and ascii-normalized URLs. **Temporarily hidden** (redirects to homepage) while copyright case is pending.
 
-## Admin (all protected by HMAC cookie)
-- `/admin/corrections` — Correction review
-- `/admin/optouts` — Data inquiry review
-- `/admin/social` — Social post review
-- `/admin/promotions` — Promoted placement management
-- `/admin/login` / `/admin/logout`
+## Admin
+Ingen admin-sider siden 2027-01-01. Køene behandles med `scripts/admin-ops.ts`.
 
 ## API endpoints
 - `/api/health` — Lightweight liveness probe (1 Supabase query) for UptimeRobot polling
 - `/api/health/deep` — Comprehensive audit: 8 checks (supabase, events, scrape freshness, visibility, pipeline, image-url health, DB size, data quality)
 - `/api/newsletter` — POST newsletter subscriptions (MailerLite + Resend welcome)
-- `/api/calendar.ics` — iCal project calendar (token required)
 - `/api/events.ics` — Public iCal feed (30-day, optional `?filter=`)
 - `/api/stripe-webhook` — Stripe webhook (checkout.session.completed, subscription.deleted)
 - `/api/csp-report` — CSP violation reports
@@ -42,8 +37,6 @@
 - `/api/remind` — POST event reminder signup. **Dobbel opt-in siden 2026-09-01**: raden skrives ubekreftet med et token, og adressen brukes bare til å sende bekreftelseslenka
 - `/api/remind/confirm` — GET, bekreftelseslenka fra e-posten. Setter `confirmed_at`, nuller tokenet, og omdirigerer til `/[lang]/paminnelse`. Virker én gang
 - `/[lang]/paminnelse` — landingsside for bekreftelsen, `noindex`
-- `/api/posting-status` — GET, åpen lesing av SoMe-avkryssingen (→ social_posting_status table)
-- `/admin/posting-status` — POST, krysser av eller fjerner et punkt. Krever admin-innlogging
 - `/u/api/send` — Umami beacon proxy with correct IP forwarding
 - `/qr` — Dynamic QR redirect for sticker campaigns
 

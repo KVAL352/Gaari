@@ -10,8 +10,7 @@
  * var tidligere uttrykt hvert sted for seg, og stedet som ble glemt var
  * skjemahandlingen. SvelteKit kjører actions før load, så redirecten i load
  * stoppet ingenting — en POST til ?/contact skrev fortsatt til
- * organizer_inquiries og sendte varsel-e-post. Samme felle som beskrevet i
- * admin-auth.ts.
+ * organizer_inquiries og sendte varsel-e-post.
  *
  * Slå på igjen: sett denne til true. Da kommer footer-lenken tilbake av seg
  * selv, og både sidene og skjemaet svarer normalt. Sitemap-oppføringen må

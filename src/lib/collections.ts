@@ -3937,10 +3937,6 @@ export function getAllCollectionSlugs(): string[] {
 	return collections.map(c => c.slug);
 }
 
-/** Lightweight slug+label pairs for admin dropdowns. */
-export function getCollectionOptions(): Array<{ slug: string; label: string }> {
-	return collections.map(c => ({ slug: c.slug, label: c.title.no }));
-}
 
 export function getFooterCollections(lang: Lang): Collection[] {
 	return collections

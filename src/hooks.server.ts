@@ -1,6 +1,5 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
-import { ADMIN_COOKIE, isValidToken, requiresAdminAuth } from '#lib/server/admin-auth';
 
 // ── Rate limiting (in-memory, per-IP) ──
 
@@ -12,17 +11,15 @@ interface RateLimitEntry {
 // Separate rate limit maps for different tiers
 const formRateLimitMap = new Map<string, RateLimitEntry>();
 const apiRateLimitMap = new Map<string, RateLimitEntry>();
-const loginRateLimitMap = new Map<string, RateLimitEntry>();
 
 // Rate limit configs
 const FORM_LIMIT = { window: 60_000, max: 5 }; // 5/min for form pages
 const API_LIMIT = { window: 60_000, max: 3 }; // 3/min for API endpoints
-const LOGIN_LIMIT = { window: 300_000, max: 3 }; // 3/5min for admin login
 
 // Clean stale entries every 5 minutes
 setInterval(() => {
 	const now = Date.now();
-	for (const map of [formRateLimitMap, apiRateLimitMap, loginRateLimitMap]) {
+	for (const map of [formRateLimitMap, apiRateLimitMap]) {
 		for (const [key, val] of map) {
 			if (now > val.resetAt) map.delete(key);
 		}
@@ -80,8 +77,6 @@ const API_PATHS = [
 	'/api/remind',
 	// Lagt til 2026-09-01 etter sikkerhetsrevisjonen.
 	//
-	// posting-status skriver og sletter i social_posting_status uten
-	// innlogging, og DELETE ville aldri truffet POST-regelen under.
 	// csp-report skriver en linje til Vercel-loggen ved hvert kall, og kunne
 	// dermed brukes til aa fylle loggen.
 	//
@@ -91,22 +86,19 @@ const API_PATHS = [
 	// endepunktet bare logger til diagnostikk, mens en aapen loggkanal koster
 	// baade kvote og penger. Trenger vi full innsikt i en konkret feil, tas
 	// grensa midlertidig bort.
-	'/api/posting-status',
 	'/api/csp-report',
 ];
-const LOGIN_PATH = '/admin/login';
 
 /**
  * Metoder som endrer noe, og derfor skal telles mot API-kvoten.
  *
- * Foerste utgave sjekket bare POST. Da falt DELETE utenfor, og
- * `DELETE /api/posting-status?week=…` sletter en hel uke med avkryssing.
+ * Foerste utgave sjekket bare POST. Da falt DELETE utenfor, og et endepunkt
+ * (fjernet siden) lot hvem som helst slette data med DELETE.
  * En regel som bare dekker den vanligste metoden dekker ikke den farligste.
  */
 const MUTERENDE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-export function getRateLimitTier(pathname: string, method: string): 'form' | 'api' | 'login' | null {
-	if (pathname.endsWith(LOGIN_PATH) && method === 'POST') return 'login';
+export function getRateLimitTier(pathname: string, method: string): 'form' | 'api' | null {
 	if (API_PATHS.some((p) => pathname === p) && MUTERENDE.has(method.toUpperCase())) return 'api';
 	if (FORM_PATHS.some((p) => pathname.endsWith(p))) return 'form';
 	return null;
@@ -192,26 +184,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		redirect(301, url.toString(), { external: GAARI_ORIGIN });
 	}
 
-	// Guard every mutating request to /admin. The admin +layout.server.ts load
-	// cannot do this: SvelteKit runs `handle` → action → load, so a form action
-	// has already mutated the database by the time the layout's auth check runs
-	// and redirects. The guard belongs here, where it also covers admin pages
-	// added later without their own check.
-	if (requiresAdminAuth(event.url.pathname, event.request.method)) {
-		const token = event.cookies.get(ADMIN_COOKIE);
-		if (!token || !isValidToken(token)) {
-			return new Response('Forbidden', { status: 403 });
-		}
-	}
-
 	const tier = getRateLimitTier(event.url.pathname, event.request.method);
 
 	// Apply rate limiting based on tier (skip during prerendering)
 	if (tier) {
 		try {
 			const ip = event.getClientAddress();
-			const maps = { form: formRateLimitMap, api: apiRateLimitMap, login: loginRateLimitMap };
-			const configs = { form: FORM_LIMIT, api: API_LIMIT, login: LOGIN_LIMIT };
+			const maps = { form: formRateLimitMap, api: apiRateLimitMap };
+			const configs = { form: FORM_LIMIT, api: API_LIMIT };
 			const retryAfter = String(Math.ceil(configs[tier].window / 1000));
 
 			if (isRateLimited(maps[tier], ip, configs[tier])) {

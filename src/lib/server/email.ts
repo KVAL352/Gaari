@@ -22,56 +22,6 @@ function getResend(): Resend {
 	return resend;
 }
 
-export async function sendRejectionEmail(
-	to: string,
-	eventTitle: string,
-	feedback: string
-): Promise<void> {
-	await getResend().emails.send({
-		from: 'Gåri <noreply@gaari.no>',
-		to,
-		subject: `Arrangementet ditt «${eventTitle}» ble ikke publisert`,
-		text: [
-			`Hei,`,
-			``,
-			`Takk for at du sendte inn arrangementet «${eventTitle}» til Gåri.`,
-			``,
-			`Dessverre kan vi ikke publisere det denne gangen. Her er tilbakemeldingen fra redaksjonen:`,
-			``,
-			feedback,
-			``,
-			`Du er velkommen til å sende inn på nytt dersom du retter opp i tilbakemeldingen.`,
-			``,
-			`Vennlig hilsen`,
-			`Gåri — gaari.no`
-		].join('\n')
-	});
-}
-
-export async function sendInquiryDeclineEmail(
-	to: string,
-	name: string,
-	feedback: string
-): Promise<void> {
-	await getResend().emails.send({
-		from: 'Gåri <noreply@gaari.no>',
-		to,
-		subject: `Angående din henvendelse til Gåri`,
-		text: [
-			`Hei ${name},`,
-			``,
-			`Takk for at du tok kontakt med Gåri.`,
-			``,
-			feedback,
-			``,
-			`Ta gjerne kontakt igjen dersom du har spørsmål.`,
-			``,
-			`Vennlig hilsen`,
-			`Gåri — gaari.no`
-		].join('\n')
-	});
-}
-
 export async function notifyInquiry(data: {
 	name: string;
 	organization: string;
@@ -162,79 +112,8 @@ export async function notifySubmission(data: {
 			`Submitter email: ${data.submitterEmail || '(not provided)'}`,
 			...(promoLine ? [promoLine] : []),
 			``,
-			`Review at /admin/submissions or in Supabase:`,
+			`Review with scripts/admin-ops.ts (list submissions) or in Supabase:`,
 			supabaseTableUrl('events')
-		].join('\n')
-	});
-}
-
-export async function sendCorrectionAppliedEmail(
-	to: string,
-	eventTitle: string
-): Promise<void> {
-	await getResend().emails.send({
-		from: 'Gåri <noreply@gaari.no>',
-		to,
-		subject: `Rettelsen din for «${eventTitle}» er lagt inn`,
-		text: [
-			`Hei,`,
-			``,
-			`Takk for at du sendte inn en rettelse for «${eventTitle}» på Gåri.`,
-			``,
-			`Vi har nå oppdatert arrangementet med informasjonen du foreslo. Vi setter pris på at du hjelper oss med å holde informasjonen korrekt!`,
-			``,
-			`Vennlig hilsen`,
-			`Gåri — gaari.no`
-		].join('\n')
-	});
-}
-
-export async function sendCorrectionRejectedEmail(
-	to: string,
-	eventTitle: string,
-	feedback: string
-): Promise<void> {
-	await getResend().emails.send({
-		from: 'Gåri <noreply@gaari.no>',
-		to,
-		subject: `Angående rettelsen din for «${eventTitle}»`,
-		text: [
-			`Hei,`,
-			``,
-			`Takk for at du sendte inn en rettelse for «${eventTitle}» på Gåri.`,
-			``,
-			`Dessverre kunne vi ikke legge inn rettelsen denne gangen. Her er tilbakemeldingen:`,
-			``,
-			feedback,
-			``,
-			`Ta gjerne kontakt dersom du har spørsmål.`,
-			``,
-			`Vennlig hilsen`,
-			`Gåri — gaari.no`
-		].join('\n')
-	});
-}
-
-export async function sendOptOutRejectedEmail(
-	to: string,
-	organization: string,
-	feedback: string
-): Promise<void> {
-	await getResend().emails.send({
-		from: 'Gåri <noreply@gaari.no>',
-		to,
-		subject: `Angående henvendelsen din om datainnsamling for ${organization}`,
-		text: [
-			`Hei,`,
-			``,
-			`Takk for at du tok kontakt med Gåri angående datainnsamling for ${organization}.`,
-			``,
-			feedback,
-			``,
-			`Ta gjerne kontakt igjen dersom du har spørsmål.`,
-			``,
-			`Vennlig hilsen`,
-			`Gåri — gaari.no`
 		].join('\n')
 	});
 }

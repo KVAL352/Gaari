@@ -102,7 +102,7 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session): Promise
 	if (dbError) {
 		console.error('Stripe webhook: failed to insert promoted_placement', dbError);
 		// Don't throw — Stripe will retry if we return 500, which could cause duplicates
-		// Log and continue; admin can fix manually via /admin/promotions
+		// Log and continue; fix manually in Supabase (promoted_placements)
 		return;
 	}
 
