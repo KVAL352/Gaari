@@ -1,4 +1,5 @@
-import { makeSlug, eventExists, insertEvent, bergenOffset } from '../lib/utils.js';
+import { makeSlug, eventExists, insertEvent, updateEventImage, verifyHotlinkable, bergenOffset, delay } from '../lib/utils.js';
+import { loddefjordBildeUrler } from '../lib/loddefjord-bilde.js';
 import { generateDescription } from '../lib/ai-descriptions.js';
 import { mapCategory } from '../lib/categories.js';
 
@@ -117,6 +118,7 @@ export async function scrape(): Promise<{ found: number; inserted: number }> {
 	let found = 0;
 	let inserted = 0;
 	const seen = new Set<string>();
+	const sjekket = new Set<string>();
 
 	for (const event of events) {
 		if (!event.title || !event.startDate || !event.startTime) continue;
@@ -145,7 +147,27 @@ export async function scrape(): Promise<{ found: number; inserted: number }> {
 
 		found++;
 
-		if (await eventExists(sourceUrl)) continue;
+		// Bildet kan ligge hos arrangøren eller på kalenderen, se loddefjord-bilde.ts.
+		// Svarer ingen, går den første videre og blir droppet (og logget) av sperren.
+		const bildeUrler = loddefjordBildeUrler(event);
+		let imageUrl: string | undefined = bildeUrler[0];
+		for (const url of bildeUrler) {
+			// Svaret mellomlagres per adresse, så pausen trengs bare første gang.
+			if (!sjekket.has(url)) {
+				sjekket.add(url);
+				await delay(1000);
+			}
+			if (await verifyHotlinkable(url)) {
+				imageUrl = url;
+				break;
+			}
+		}
+
+		if (await eventExists(sourceUrl)) {
+			// Fyller bare rader som mangler bilde, og går gjennom samme sperrer.
+			if (imageUrl) await updateEventImage(sourceUrl, imageUrl);
+			continue;
+		}
 
 		const category = guessCategory(event);
 		const price = event.typeName === 'Gratis' ? 'Gratis'
@@ -158,11 +180,6 @@ export async function scrape(): Promise<{ found: number; inserted: number }> {
 			const endDate = event.endDate || event.startDate;
 			dateEnd = new Date(`${endDate}T${event.endTime}:00${bergenOffset(endDate)}`).toISOString();
 		}
-
-		// Image URL: /irisimage/{id}/{id}.jpg + crop params from imageMeta
-		const imageUrl = event.imageId
-			? `https://hvaskjeriloddefjord.no/irisimage/${event.imageId}/${event.imageId}.jpg?maxheight=720${event.imageMeta ? '&' + event.imageMeta : ''}`
-			: undefined;
 
 		const aiDesc = await generateDescription({
 			title: event.title,
