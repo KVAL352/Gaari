@@ -41,11 +41,6 @@
   },
   {
     "date": "2026-08-14",
-    "title": "Kvartalsvis sikkerhetssjekk Q3 2026",
-    "description": "1) Roter ADMIN_PASSWORD og ADMIN_SESSION_SECRET. 2) Roter CALENDAR_FEED_TOKEN. 3) Merg Dependabot-PRer. 4) npm audit i root og scripts/. 5) Sjekk Vercel CSP-logs. 6) Vurder å rotere GEMINI_API_KEY og RESEND_API_KEY. OMDATERT 2026-08-14 fra 2026-06-01 i opprydningen av forfalte paaminnelser. Innholdet er fortsatt gyldig, bare datoen var passert."
-  },
-  {
-    "date": "2026-08-14",
     "title": "Dependabot feiler paa lockfila til mai-presentasjonen",
     "description": "Dependabot Updates har vaert roed siden 2026-08-11. Feilen er ikke i appen. outputs/Presentations/2026-05-27-AI-workflow/package-lock.json har @slidev/cli, som laaser mermaid og monaco-editor til versjoner Dependabot vil oppgradere, og den klarer ikke aa loese konflikten. dependabot.yml dekker bare / og /scripts, men sikkerhetsoppdateringer foelger hele avhengighetsgrafen uansett konfigurasjon. Presentasjonen er ferdig og bygges ikke paa nytt, saa enkleste fiks er aa slutte aa spore den lockfila. Eierens beslutning: det er hennes filer."
   },
@@ -108,11 +103,6 @@
     "date": "2026-09-01",
     "title": "Kvartalsvis Vercel dashboard-sjekk (Pro)",
     "description": "På Pro siden 2026-05-27 så akutt risk er borte. Sjekk likevel kvartalsvis: logg inn på vercel.com/kjerstis-projects/usage og noter prosent for ISR Reads, ISR Writes, Fast Origin Transfer, Fluid Active CPU mot Pro-limits (1M ISR Writes, etc.). Hvis trafikk har vokst slik at vi nærmer oss on-demand-pricing, vurder optimaliseringer. Etter sjekk: flytt reminder til 1. desember."
-  },
-  {
-    "date": "2026-09-01",
-    "title": "Kvartalsvis sikkerhetssjekk Q3 2026",
-    "description": "Samme sjekkliste som Q2."
   },
   {
     "date": "2026-09-01",
@@ -198,11 +188,6 @@
     "date": "2026-10-01",
     "title": "Bildevekt paa forsiden: 566 KiB i produksjon",
     "description": "Forsiden lastet 566 KiB bilder i produksjon 21. august, fordelt paa fem filer. Vi hot-lenker originalene fra arrangoerenes egne sider, saa det er de som bestemmer filstoerrelsen. Derfor ble total-grensen i lighthouse-budget.json byttet mot grenser per ressurstype: bildevekten rapporteres av kjoereren, men stopper ingenting. Loesningen koster enten penger (bildeproxy, i strid med aa holde kostnadene nede) eller policy (be arrangoerer om mindre filer). Sjekk om tallet har vokst siden august foer du bruker tid paa det. Kjoer: node scripts/lighthouse-budget-check.mjs --no-fail."
-  },
-  {
-    "date": "2026-12-01",
-    "title": "Kvartalsvis sikkerhetssjekk Q4 2026",
-    "description": "Samme sjekkliste som Q2."
   },
   {
     "date": "2027-01-05",
@@ -498,5 +483,10 @@
     "date": "2026-12-14",
     "title": "Robottrafikk i Umami: les loggene fra d8e6f93",
     "description": "Funksjonen /u/api/send logger nå én linje med nøkkelen umami_robotmaling for hvert treff med skjerm 1280x1200 (user-agent, språk, land, sti, om referrer mangler; ingen IP). Les linjene i Vercel (Logs, søk på umami_robotmaling), se om user-agent eller land peker på en robot, skanner eller et datasenter. Gjelder bare hvis d8e6f93 er pushet. Hvordan loggene leses og hvor lenge Vercel beholder dem er ikke verifisert. Deretter strukturvalget med henne: stoppe kjente roboter i funksjonen før Umami, eller bare filtrere i rapportene."
+  },
+  {
+    "date": "2027-03-01",
+    "title": "Kvartalsvis sikkerhetssjekk Q1 2027",
+    "description": "Kjoer: cd scripts, saa npx tsx sikkerhetssjekk.ts. Deretter den manuelle lista i docs/sikkerhet/kvartalssjekk.md. Sett ny paaminnelse tre maaneder frem."
   }
 ]
